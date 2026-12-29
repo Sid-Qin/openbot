@@ -7,7 +7,7 @@ import { classifyFailure } from "@openbot/telemetry";
 import type { ComposerAgent } from "@openbot/ui/data";
 import { type DashboardModelPicker, DashboardView } from "@openbot/ui/features/dashboard/DashboardView";
 import { currentText } from "@openbot/ui/text";
-import { createEffect, Show, untrack } from "solid-js";
+import { createEffect, createMemo, Show, untrack } from "solid-js";
 import { actionToast } from "../../action-toast";
 import { appPort } from "../../app-port";
 import { useNavigation } from "../../navigation";
@@ -71,7 +71,9 @@ export function DashboardScreen(props: {
   );
   const pagesLoaded = () => props.pagesEnabled !== true || pages.listed();
   const hasCards = () => !store.ready() || store.cards().length > 0;
-  const activePage = () => activeDashboardPageId(pages.pages(), hasCards(), pages.selected(), pages.mainPageId());
+  const activePage = createMemo(() =>
+    activeDashboardPageId(pages.pages(), hasCards(), pages.selected(), pages.mainPageId()),
+  );
   const tabs = createDashboardTabs({
     serverId: () => props.serverId,
     activeView: () => activePage() ?? DASHBOARD_CARDS_VIEW,
